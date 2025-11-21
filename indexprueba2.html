@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gym Routine - Generador de Entrenamiento</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==================================== */
+        /* ESTILOS (CSS)                         */
+        /* ==================================== */
+        :root {
+            --color-primary: #ff5722; /* Naranja/Rojo de energía */
+            --color-secondary: #ff9800; /* Naranja brillante */
+            --color-dark: #212121; /* Gris oscuro para fondo y texto */
+            --color-text: #333;
+            --color-light-text: #757575;
+            --color-bg: #f5f5f5; /* Fondo claro */
+            --color-card: #fff;
+            --color-shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--color-dark);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 6px var(--color-shadow);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        main {
+            padding: 40px 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .container {
+            background-color: var(--color-card);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px var(--color-shadow);
+            margin-bottom: 30px;
+            border-top: 5px solid var(--color-primary);
+        }
+
+        h2 {
+            color: var(--color-primary);
+            font-size: 2rem;
+            margin-top: 0;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* Estilos de Formularios */
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        input[type="number"], select {
+            width: calc(100% - 24px); /* Ajuste para padding */
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input[type="number"]:focus, select:focus {
+            border-color: var(--color-primary);
+            outline: none;
+        }
+
+        button.generate-btn {
+            background-color: var(--color-primary);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 700;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button.generate-btn:hover {
+            background-color: var(--color-secondary);
+            transform: translateY(-2px);
+        }
+
+        /* --- Estilos de la Rutina (Calendario) --- */
+        #routine-output {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff3e0; /* Fondo más suave para la rutina */
+            border: 1px solid var(--color-secondary);
+            border-radius: 10px;
+            display: none; /* Ocultar por defecto */
+        }
+        #routine-output.visible {
+            display: block;
+        }
+        
+        .routine-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 3 días por fila */
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .day-card {
+            background-color: var(--color-card);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid var(--color-primary);
+        }
+
+        .day-card h4 {
+            color: var(--color-dark);
+            font-size: 1.2rem;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .exercise-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .exercise-list li {
+            padding: 5px 0;
+            border-bottom: 1px dotted #eee;
+            font-size: 0.95rem;
+        }
+
+        .exercise-list strong {
+            color: var(--color-primary);
+        }
+        
+        /* Mensajes de información */
+        .info-box {
+            background-color: #fce4ec; /* Rosa suave */
+            color: #d81b60;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+
+        /* Responsiveness */
+        @media (max-width: 768px) {
+            .routine-grid {
+                grid-template-columns: 1fr; /* Una columna en móvil */
+            }
+            main {
+                padding: 20px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>💪 Generador de Rutinas de Gimnasio</h1>
+        <p>Entrenamiento Personalizado basado en tus métricas y experiencia.</p>
+    </header>
+
+    <main>
+        <section class="container">
+            <h2>📝 Ingresa tus Datos</h2>
+            <form id="routine-form">
+                
+                <label for="user-age">Edad (años):</label>
+                <input type="number" id="user-age" required min="10" value="30">
+
+                <label for="user-weight">Peso (kg):</label>
+                <input type="number" id="user-weight" required min="30" step="0.1" value="75">
+
+                <label for="user-height">Estatura (cm):</label>
+                <input type="number" id="user-height" required min="100" value="175">
+                
+                <hr style="margin: 20px 0; border-color: #f0f0f0;">
+
+                <label for="user-experience">Nivel de Experiencia:</label>
+                <select id="user-experience" required>
+                    <option value="Principiante">Principiante (Menos de 3 meses)</option>
+                    <option value="Intermedio">Intermedio (3 meses a 1 año)</option>
+                    <option value="Avanzado">Avanzado (Más de 1 año)</option>
+                </select>
+
+                <label for="user-goal">Objetivo Principal:</label>
+                <select id="user-goal" required>
+                    <option value="Fuerza">Ganar Fuerza</option>
+                    <option value="Hipertrofia">Ganar Músculo (Hipertrofia)</option>
+                    <option value="Resistencia">Aumentar Resistencia</option>
+                    <option value="Perdida">Pérdida de Peso</option>
+                </select>
+
+                <button type="submit" class="generate-btn">Generar Mi Rutina Semanal</button>
+            </form>
+        </section>
+
+        <section id="routine-section" class="container">
+            <h2>🗓️ Rutina Semanal Sugerida</h2>
+            
+            <div id="routine-output">
+                <div class="info-box">
+                    **Nota Importante:** Esta rutina es una simulación basada en algoritmos simples. Consulta siempre a un entrenador certificado antes de comenzar cualquier plan de ejercicios.
+                </div>
+                </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* ==================================== */
+        /* LÓGICA (JAVASCRIPT) - GENERADOR DE RUTINAS */
+        /* ==================================== */
+        
+        // --- Data de Rutinas (Simuladas) ---
+        const ROUTINE_DB = {
+            Principiante: {
+                Fuerza: ["Día 1: Cuerpo Completo A (3x8-10)", "Día 2: Descanso", "Día 3: Cuerpo Completo B (3x8-10)", "Día 4: Descanso Activo", "Día 5: Cuerpo Completo C (3x8-10)", "Día 6-7: Descanso Total"],
+                Hipertrofia: ["Día 1: Cuerpo Completo A (3x10-12)", "Día 2: Descanso", "Día 3: Cuerpo Completo B (3x10-12)", "Día 4: Cardio Ligero", "Día 5: Cuerpo Completo C (3x10-12)", "Día 6-7: Descanso Total"],
+                Resistencia: ["Día 1: Circuito A (3 rondas)", "Día 2: Cardio Moderado (30 min)", "Día 3: Circuito B (3 rondas)", "Día 4: Descanso", "Día 5: Circuito C (3 rondas)", "Día 6-7: Descanso Total"],
+                Perdida: ["Día 1: Pesas + Cardio (Full Body)", "Día 2: Cardio Intenso (40 min)", "Día 3: Pesas + Cardio (Full Body)", "Día 4: Descanso Activo", "Día 5: Pesas + Cardio (Full Body)", "Día 6-7: Descanso Total"],
+            },
+            Intermedio: {
+                Fuerza: ["Día 1: PUSH (Pecho/Hombro/Tríceps)", "Día 2: PULL (Espalda/Bíceps)", "Día 3: Pierna (Fuerza)", "Día 4: Descanso", "Día 5: PUSH LIGERO", "Día 6: PULL LIGERO", "Día 7: Descanso Total"],
+                Hipertrofia: ["Día 1: Pecho/Bíceps", "Día 2: Espalda/Tríceps", "Día 3: Pierna/Hombro", "Día 4: Descanso", "Día 5: Pecho/Espalda (Volumen)", "Día 6: Pierna Completa", "Día 7: Descanso Total"],
+                Resistencia: ["Día 1: Entrenamiento Funcional", "Día 2: HIIT (30 min)", "Día 3: Pliométricos y Agilidad", "Día 4: Descanso", "Día 5: Circuito de Máquinas", "Día 6: Cardio Larga Duración", "Día 7: Descanso Total"],
+                Perdida: ["Día 1: Cuerpo Completo (Super-series)", "Día 2: HIIT y Abdominales", "Día 3: Rutina Metabolica", "Día 4: Descanso Activo", "Día 5: Cuerpo Completo (Bajo Peso)", "Día 6: Cardio Intenso", "Día 7: Descanso Total"],
+            },
+            Avanzado: {
+                Fuerza: ["Día 1: Tren Superior Pesado", "Día 2: Tren Inferior Pesado", "Día 3: Descanso", "Día 4: Empuje (Fuerza Máxima)", "Día 5: Tracción (Fuerza Máxima)", "Día 6: Accesorio y Cardio", "Día 7: Descanso Total"],
+                Hipertrofia: ["Día 1: Pecho (Volumen)/Hombro", "Día 2: Espalda/Bíceps", "Día 3: Pierna (Cuádriceps)", "Día 4: Descanso", "Día 5: Hombro/Tríceps", "Día 6: Pierna (Femorales/Glúteo)", "Día 7: Descanso Total"],
+                Resistencia: ["Día 1: Cross-Training", "Día 2: Entrenamiento de Boxeo/Artes Marciales", "Día 3: Entrenamiento de Escalada/Parkour", "Día 4: Descanso", "Día 5: Natación o Remo", "Día 6: Sesión de Pruebas Físicas", "Día 7: Descanso Total"],
+                Perdida: ["Día 1: Rutina de alta intensidad (A)", "Día 2: HIIT + Ciclismo", "Día 3: Rutina de alta intensidad (B)", "Día 4: Descanso Activo", "Día 5: Circuito de Máquinas (Resistencia)", "Día 6: Maratón de Cardio", "Día 7: Descanso Total"],
+            }
+        };
+
+        const EXERCISES_BY_DAY = {
+            'Cuerpo Completo A': [
+                "Sentadilla (3x10)", "Press de Banca (3x10)", "Remo con Mancuerna (3x10 c/brazo)",
+                "Press de Hombro (3x12)", "Plancha (3x45 seg)"
+            ],
+            'PUSH (Pecho/Hombro/Tríceps)': [
+                "Press de Banca (4x6-8)", "Press Militar de Pie (3x8)", "Aperturas con Mancuernas (3x10)",
+                "Elevaciones Laterales (3x15)", "Extensiones de Tríceps (3x10)"
+            ],
+            'Pecho/Bíceps': [
+                "Press de Banca Inclinado (4x10)", "Fondos en Paralelas (3xFALLO)", "Vuelos de Pecho (3x12)",
+                "Curl de Bíceps con Barra (3x10)", "Curl Martillo (3x12)"
+            ],
+            'Tren Superior Pesado': [
+                "Press de Hombro con Barra (5x5)", "Dominadas lastradas (3x5)", "Remo Pendlay (4x6)",
+                "Press de Banca (3x8)", "Face Pull (3x15)"
+            ],
+            'Descanso': [
+                "Recuperación activa. Caminata ligera (30 min) y estiramiento."
+            ],
+            'Descanso Total': [
+                "Descanso completo y Nutrición. Preparación para la próxima semana."
+            ]
+            // Nota: Se usarían más datos reales si fuera una aplicación real. Aquí simplificamos.
+        };
+
+
+        // --- Lógica del Generador ---
+        document.getElementById('routine-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 1. Obtener datos de entrada
+            const age = parseFloat(document.getElementById('user-age').value);
+            const weight = parseFloat(document.getElementById('user-weight').value);
+            const height = parseFloat(document.getElementById('user-height').value);
+            const experience = document.getElementById('user-experience').value;
+            const goal = document.getElementById('user-goal').value;
+
+            // Cálculo del IMC (Opcional, pero bueno para contexto)
+            const imc = (weight / ((height / 100) ** 2)).toFixed(1);
+            
+            // 2. Generar Rutina Simulación
+            const weeklyPlan = generateWeeklyPlan(experience, goal);
+            
+            // 3. Renderizar la Rutina
+            renderRoutine(weeklyPlan, imc, age, experience, goal);
+        });
+
+        /**
+         * Genera el plan semanal simulado basado en el nivel y el objetivo.
+         * @param {string} experience - Principiante, Intermedio o Avanzado
+         * @param {string} goal - Fuerza, Hipertrofia, Resistencia o Perdida
+         * @returns {string[]} Arreglo de 7 días.
+         */
+        function generateWeeklyPlan(experience, goal) {
+            // Usa el mapa predefinido de rutinas
+            const basePlan = ROUTINE_DB[experience] && ROUTINE_DB[experience][goal];
+
+            if (basePlan && basePlan.length >= 7) {
+                // Si el plan tiene 7 días ya definidos (Intermedio/Avanzado), lo usa
+                return basePlan;
+            } else if (basePlan && basePlan.length >= 5) {
+                // Si el plan es de 5 días (Principiante), rellena los últimos dos con descanso
+                const fullPlan = [...basePlan];
+                while (fullPlan.length < 7) {
+                    fullPlan.push("Día " + (fullPlan.length + 1) + ": Descanso Total");
+                }
+                return fullPlan;
+            } else {
+                 // Fallback
+                return [
+                    "Día 1: Entrenamiento Full Body (3x10)", "Día 2: Cardio y Descanso Activo", "Día 3: Entrenamiento Full Body (3x10)", 
+                    "Día 4: Descanso Total", "Día 5: Entrenamiento Full Body (3x10)", "Día 6: Descanso Activo", "Día 7: Descanso Total"
+                ];
+            }
+        }
+
+        /**
+         * Renderiza la rutina generada en un formato de cuadrícula semanal.
+         * @param {string[]} weeklyPlan - El arreglo de 7 días.
+         * @param {string} imc - Índice de masa corporal.
+         * @param {number} age - Edad del usuario.
+         * @param {string} experience - Nivel de experiencia.
+         * @param {string} goal - Objetivo principal.
+         */
+        function renderRoutine(weeklyPlan, imc, age, experience, goal) {
+            const outputDiv = document.getElementById('routine-output');
+            
+            // 1. Mostrar resumen
+            let htmlContent = `
+                <h3>Resumen de la Planificación</h3>
+                <p><strong>Perfil:</strong> ${experience} (${age} años) | <strong>IMC:</strong> ${imc}</p>
+                <p><strong>Objetivo:</strong> ${goal}. Rutina de <strong>1 mes</strong> (ajustable).</p>
+                
+                <div class="info-box">
+                    <strong>Consejo:</strong> La consistencia es clave. Intenta apegarte a 3-5 días de entrenamiento y enfócate en la progresión de cargas o repeticiones cada semana.
+                </div>
+                
+                <h3>Plan de Entrenamiento Semanal</h3>
+                <div class="routine-grid">
+            `;
+
+            const days = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+
+            // 2. Generar cuadrícula de días
+            weeklyPlan.forEach((dayRoutine, index) => {
+                const dayName = days[index];
+                const dayDescription = dayRoutine.split(': ')[1] || dayRoutine;
+                const routineKey = dayDescription.split('(')[0].trim(); // Ejemplo: 'Cuerpo Completo A'
+
+                let exerciseListHTML = '<ul class="exercise-list">';
+                
+                // Intenta obtener ejercicios detallados, si existen
+                const exercises = EXERCISES_BY_DAY[routineKey] || ["Rutina no detallada (Consulta la descripción principal)."];
+                
+                exercises.forEach(ex => {
+                    exerciseListHTML += `<li>${ex}</li>`;
+                });
+                exerciseListHTML += '</ul>';
+
+                htmlContent += `
+                    <div class="day-card">
+                        <h4>${dayName}</h4>
+                        <p><strong>Foco:</strong> ${dayDescription}</p>
+                        ${exerciseListHTML}
+                    </div>
+                `;
+            });
+
+            htmlContent += `</div>`;
+
+            // 3. Insertar y hacer visible
+            outputDiv.innerHTML = htmlContent;
+            outputDiv.classList.add('visible');
+            
+            // Asegurarse de que la sección de rutina sea visible
+            document.getElementById('routine-section').style.display = 'block';
+        }
+        
+        // Ocultar la sección de rutina al cargar
+        document.getElementById('routine-section').style.display = 'none';
+
+    </script>
+
+</body>
+</html>
